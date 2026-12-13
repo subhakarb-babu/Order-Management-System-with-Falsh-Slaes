@@ -1,0 +1,45 @@
+spring:
+  application:
+    name: oms
+
+  # Database connection. Values come from environment variables;
+  # the part after ":" is the default used when the variable is not set.
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:oms_db}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:10}
+
+  jpa:
+    # Flyway owns the schema. Hibernate only checks that entities match the tables.
+    hibernate:
+      ddl-auto: validate
+    # Don't keep DB connections open while rendering HTTP responses.
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+
+  flyway:
+    enabled: true
+    # One schema per module. Flyway creates them if missing.
+    schemas: auth,inventory,ordering,payment
+    create-schemas: true
+    # Flyway's own history table (flyway_schema_history) lives in "public",
+    # so no module schema holds bookkeeping tables.
+    default-schema: public
+    locations: classpath:db/migration
+
+server:
+  port: ${SERVER_PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
